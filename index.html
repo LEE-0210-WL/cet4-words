@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CET-4 单词自测</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+[hidden]{display:none !important;}
+body{
+  margin:0;background:#f4f5f7;color:#23272d;font-size:15px;line-height:1.5;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+.app{max-width:620px;margin:0 auto;padding:16px 14px 48px;}
+h1{font-size:17px;margin:6px 0 2px;font-weight:700;color:#23272d;}
+.sub{color:#8a9099;font-size:13px;margin:0 0 16px;}
+
+.box{background:#fff;border:1px solid #dfe3e8;border-radius:8px;padding:14px;margin-bottom:12px;}
+.box h2{font-size:12px;color:#8a9099;margin:0 0 10px;font-weight:600;letter-spacing:.5px;}
+
+.modes{display:flex;flex-direction:column;gap:8px;}
+.mode{display:block;width:100%;text-align:left;padding:10px 12px;border:1px solid #dfe3e8;background:#fff;
+      border-radius:6px;cursor:pointer;font-family:inherit;font-size:14px;color:#23272d;}
+.mode:hover{border-color:#b9cdf9;}
+.mode.active{border-color:#2f6fed;background:#eef3fe;}
+.mode .t{font-weight:600;display:block;}
+.mode .d{font-size:12px;color:#8a9099;display:block;margin-top:2px;}
+
+.ranges{display:flex;flex-wrap:wrap;gap:8px;}
+.range{padding:7px 14px;border:1px solid #dfe3e8;background:#fff;border-radius:6px;cursor:pointer;
+       font-family:inherit;font-size:13px;color:#23272d;}
+.range.active{border-color:#2f6fed;background:#2f6fed;color:#fff;}
+
+.switch{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;}
+.switch input{width:16px;height:16px;accent-color:#2f6fed;}
+
+.btn{display:inline-block;font-family:inherit;font-size:14px;font-weight:600;padding:10px 16px;border-radius:6px;
+     border:1px solid #2f6fed;background:#2f6fed;color:#fff;cursor:pointer;text-align:center;}
+.btn:hover{background:#255ed6;border-color:#255ed6;}
+.btn.line{background:#fff;color:#2f6fed;border-color:#b9cdf9;}
+.btn.line:hover{background:#eef3fe;}
+.btn.block{display:block;width:100%;margin-top:10px;padding:12px 16px;font-size:15px;}
+.btn:disabled{opacity:.55;cursor:default;}
+.btn.ok{background:#1e8e4e;border-color:#1e8e4e;}
+.btn.ok:hover{background:#187a42;border-color:#187a42;}
+.btn.warn{background:#b7791f;border-color:#b7791f;}
+.btn.warn:hover{background:#9c661a;border-color:#9c661a;}
+.btn.bad{background:#c62828;border-color:#c62828;}
+.btn.bad:hover{background:#ad2121;border-color:#ad2121;}
+
+.topbar{display:flex;align-items:center;gap:10px;margin:4px 0 10px;}
+.quit{font-family:inherit;font-size:13px;padding:5px 10px;background:#fff;border:1px solid #dfe3e8;
+      border-radius:6px;color:#5b6570;cursor:pointer;}
+.quit:hover{border-color:#b9cdf9;color:#2f6fed;}
+.progress{flex:1;height:6px;background:#e3e7ec;border-radius:3px;overflow:hidden;}
+#barFill{height:100%;width:0;background:#2f6fed;transition:width .25s;}
+.counter{font-size:13px;color:#8a9099;min-width:46px;text-align:right;font-variant-numeric:tabular-nums;}
+.roundInfo{font-size:12px;color:#8a9099;margin-bottom:8px;}
+
+.card{background:#fff;border:1px solid #dfe3e8;border-radius:8px;padding:22px 18px;}
+.qtype{font-size:12px;color:#8a9099;margin-bottom:12px;}
+.word{font-size:30px;font-weight:600;letter-spacing:.5px;margin-bottom:16px;word-break:break-word;line-height:1.2;}
+.mean{font-size:18px;font-weight:600;line-height:1.5;margin-bottom:16px;word-break:break-word;}
+.blankword{font-size:30px;font-weight:600;letter-spacing:1px;margin-bottom:16px;word-break:break-word;}
+.blankword .bk{color:#2f6fed;}
+
+.answer{margin-top:14px;padding:12px;background:#f5f6f8;border:1px solid #e6e9ee;border-radius:6px;
+        font-size:15px;font-weight:600;color:#23272d;}
+
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:14px;}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:11px 12px;
+     border:1px solid #dfe3e8;background:#fff;border-radius:6px;font-family:inherit;font-size:15px;
+     line-height:1.4;color:#23272d;cursor:pointer;}
+.opt:hover{border-color:#b9cdf9;background:#f8faff;}
+.opt .k{flex:none;width:20px;height:20px;border-radius:4px;background:#eef0f3;color:#6b7280;font-size:12px;
+        font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px;}
+.opt.right{border-color:#1e8e4e;background:#f0f8f2;}
+.opt.right .k{background:#1e8e4e;color:#fff;}
+.opt.wrong{border-color:#c62828;background:#fdf1f1;}
+.opt.wrong .k{background:#c62828;color:#fff;}
+.opt.lock{cursor:default;}
+
+.fb{margin-top:14px;padding:10px 12px;border-radius:6px;font-size:13px;line-height:1.6;}
+.fb.ok{background:#f0f8f2;color:#1e6b3a;border:1px solid #cfe8d6;}
+.fb.bad{background:#fdf1f1;color:#a51f1f;border:1px solid #f2cccc;}
+
+.spellrow{display:flex;gap:8px;margin-top:4px;}
+#spellInput{flex:1;min-width:0;font-family:inherit;font-size:16px;padding:10px 12px;
+            border:1px solid #d6dae0;border-radius:6px;outline:none;background:#fff;color:#23272d;}
+#spellInput:focus{border-color:#2f6fed;}
+
+.judge{display:flex;gap:8px;margin-top:14px;}
+.judge .btn{flex:1;padding:10px 4px;font-size:14px;}
+.judge .btn.picked{outline:2px solid #23272d;outline-offset:2px;}
+
+.stats{display:flex;justify-content:space-around;padding:4px 0;}
+.stat{text-align:center;}
+.stat .n{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:#23272d;}
+.stat .n.ok{color:#1e8e4e;}
+.stat .l{font-size:12px;color:#8a9099;}
+
+.list{max-height:320px;overflow:auto;}
+.item{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-bottom:1px solid #eef0f3;}
+.item:last-child{border-bottom:none;}
+.item .w{font-weight:600;font-size:15px;color:#23272d;}
+.item .m{font-size:13px;color:#5b6570;line-height:1.5;}
+.allright{padding:14px 0;text-align:center;color:#1e8e4e;font-weight:600;font-size:14px;}
+
+.syncrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:#5b6570;}
+.syncrow code{font-family:ui-monospace,Consolas,monospace;font-size:14px;letter-spacing:1px;background:#f5f6f8;border:1px solid #e6e9ee;border-radius:5px;padding:4px 8px;color:#23272d;user-select:all;}
+.mini{font-family:inherit;font-size:12px;padding:4px 10px;border:1px solid #dfe3e8;background:#fff;border-radius:5px;color:#5b6570;cursor:pointer;}
+.mini:hover{border-color:#b9cdf9;color:#2f6fed;}
+.syncstatus{font-size:12px;color:#8a9099;margin-top:8px;}
+.statline{font-size:12px;color:#8a9099;margin-top:8px;}
+
+@media (max-width:400px){
+  .word,.blankword{font-size:26px;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ 设置页 ============ -->
+  <section id="screen-setup" class="screen">
+    <h1>CET-4 单词自测</h1>
+    <p class="sub">Day 1 – Day 40 · 共 2334 词</p>
+
+    <div class="box">
+      <h2>测试模式</h2>
+      <div class="modes" id="modeList"></div>
+    </div>
+
+    <div class="box">
+      <h2>测试范围</h2>
+      <div class="ranges" id="rangeList"></div>
+    </div>
+
+    <div class="box">
+      <label class="switch"><input type="checkbox" id="shuffleChk" checked> 随机打乱顺序</label>
+    </div>
+
+    <button class="btn block" id="startBtn">开始测试</button>
+    <button class="btn line block" id="wrongBookBtn" hidden>复习错词本（<span id="wrongCount">0</span>）</button>
+
+    <div class="box">
+      <h2>云同步 · 跨设备进度</h2>
+      <div class="syncrow">
+        <span>同步码</span><code id="syncKey">……</code>
+        <button class="mini" id="copyKeyBtn" type="button">复制</button>
+        <button class="mini" id="changeKeyBtn" type="button">换码</button>
+      </div>
+      <div class="statline" id="statsLine"></div>
+      <div class="syncstatus" id="syncStatus">正在准备…</div>
+    </div>
+  </section>
+
+  <!-- ============ 测试页 ============ -->
+  <section id="screen-quiz" class="screen" hidden>
+    <div class="topbar">
+      <button class="quit" id="quitBtn">退出</button>
+      <div class="progress"><div id="barFill"></div></div>
+      <div class="counter"><span id="curNum">1</span>/<span id="totalNum">1</span></div>
+    </div>
+    <div class="roundInfo" id="roundInfo"></div>
+    <div class="card" id="card"></div>
+  </section>
+
+  <!-- ============ 结果页 ============ -->
+  <section id="screen-result" class="screen" hidden>
+    <div id="resultBody"></div>
+  </section>
+
+</div>
+
+<script src="words.js"></script>
+<script>
+/* =========================================================
+   1. 词库（图书顺序 · 2334 词）
+   ========================================================= */
+const RAW = window.CET4_WORDS;
+
+const WORDS = RAW.map(([id, w, m]) => ({ id, w, m }));
+
+/* =========================================================
+   2. 配置
+   ========================================================= */
+const MODES = {
+  card:   { label: '卡片回忆',       desc: '看英文回忆释义，自评是否认识' },
+  choice: { label: '四选一',         desc: '英译中 / 中译英 随机混合' },
+  spell:  { label: '拼写',           desc: '看中文释义，拼出英文单词' },
+  blank:  { label: '挖空选字母',     desc: '单词挖去 1–2 个字母，选出正确片段' },
+  mixed:  { label: '综合混合',       desc: '四选一 / 拼写 / 挖空 随机出现' }
+};
+
+/* 按 Day 划分：224 ÷ 4 = 56 词 / 天 */
+const RANGES = window.CET4_RANGES;
+
+const MAX_ROUNDS = 3;          // 最多几轮
+const SAMPLE_RATIO = 0.35;     // 每轮从答对题中抽取的比例
+const AUTO_NEXT_MS = 800;      // 答对后自动跳转延时
+
+const WB_KEY = 'cet4_wrongbook_v1';
+
+/* =========================================================
+   3. 工具
+   ========================================================= */
+const $ = s => document.querySelector(s);
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => (
+    { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]
+  ));
+}
+
+function shuffle(a){
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function norm(s){
+  return String(s).toLowerCase().replace(/[\s\-_./()]/g, '');
+}
+
+/* 去掉括号后的主体形式：program(me) → program；harbo(u)r → harbor */
+function baseForm(word){
+  return word.w.replace(/\([^)]*\)/g, '');
+}
+
+/* 所有可接受的拼写形式 */
+function expandForms(word){
+  const set = new Set([word.w]);
+  const noParen = word.w.replace(/\([^)]*\)/g, '');
+  set.add(noParen);
+  const m = word.w.match(/^(.*?)\(([^)]*)\)(.*)$/);
+  if (m) set.add(m[1] + m[2] + m[3]);
+  return [...set];
+}
+
+function checkSpell(val, word){
+  const v = norm(val);
+  if (!v) return false;
+  return expandForms(word).map(norm).includes(v);
+}
+
+/* =========================================================
+   4. 状态
+   ========================================================= */
+const state = {
+  mode: 'card',
+  rangeKey: 'all',
+  shuffleOn: true,
+  basePool: [],
+  round: 1,
+  queue: [],
+  idx: 0,
+  roundOk: 0,
+  roundWrong: [],
+  roundCorrect: [],
+  totalAnswered: 0,
+  totalCorrect: 0,
+  locked: false,
+  current: null
+};
+
+let autoTimer = null;
+function clearAuto(){ if (autoTimer){ clearTimeout(autoTimer); autoTimer = null; } }
+function scheduleNext(ms){
+  clearAuto();
+  autoTimer = setTimeout(() => { autoTimer = null; nextQuestion(); }, ms);
+}
+
+let wrongBook = new Set();
+try { wrongBook = new Set(JSON.parse(localStorage.getItem(WB_KEY) || '[]')); }
+catch(e){ wrongBook = new Set(); }
+function saveWrongBook(){
+  try { localStorage.setItem(WB_KEY, JSON.stringify([...wrongBook])); } catch(e){}
+}
+
+function record(ok, w){
+  state.totalAnswered++;
+  if (ok){
+    state.totalCorrect++;
+    state.roundOk++;
+    state.roundCorrect.push(w);
+    wrongBook.delete(w.id);
+  } else {
+    state.roundWrong.push(w);
+    wrongBook.add(w.id);
+  }
+  saveWrongBook();
+  stats.answered++;
+  if (ok) stats.correct++;
+  localChanged = Date.now();
+  try {
+    localStorage.setItem(STATS_LS, JSON.stringify(stats));
+    localStorage.setItem(LOCAL_CHANGED_LS, String(localChanged));
+  } catch(e){}
+  updateStatsLine();
+  scheduleSync();
+}
+
+/* =========================================================
+   5. 界面切换
+   ========================================================= */
+function show(name){
+  ['setup','quiz','result'].forEach(n => {
+    document.getElementById('screen-' + n).hidden = (n !== name);
+  });
+  window.scrollTo(0, 0);
+}
+
+/* =========================================================
+   6. 设置页
+   ========================================================= */
+function initSetup(){
+  const modeList = $('#modeList');
+  modeList.innerHTML = Object.entries(MODES).map(([k, v]) => `
+    <button class="mode ${k === 'card' ? 'active' : ''}" data-mode="${k}" type="button">
+      <span class="t">${v.label}</span>
+      <span class="d">${v.desc}</span>
+    </button>
+  `).join('');
+
+  modeList.addEventListener('click', e => {
+    const b = e.target.closest('.mode');
+    if (!b) return;
+    modeList.querySelectorAll('.mode').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    state.mode = b.dataset.mode;
+  });
+
+  const rangeList = $('#rangeList');
+  rangeList.innerHTML = RANGES.map(r => `
+    <button class="range ${r.key === 'all' ? 'active' : ''}" data-key="${r.key}" type="button">${r.label}</button>
+  `).join('');
+
+  rangeList.addEventListener('click', e => {
+    const b = e.target.closest('.range');
+    if (!b) return;
+    rangeList.querySelectorAll('.range').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    state.rangeKey = b.dataset.key;
+  });
+
+  $('#shuffleChk').addEventListener('change', e => { state.shuffleOn = e.target.checked; });
+
+  $('#startBtn').addEventListener('click', () => {
+    const r = RANGES.find(x => x.key === state.rangeKey) || RANGES[0];
+    const pool = WORDS.filter(w => w.id >= r.from && w.id <= r.to);
+    startSession(pool);
+  });
+
+  $('#wrongBookBtn').addEventListener('click', () => {
+    const pool = WORDS.filter(w => wrongBook.has(w.id));
+    if (pool.length) startSession(pool);
+  });
+
+  refreshWrongBookBtn();
+}
+
+function refreshWrongBookBtn(){
+  const n = wrongBook.size;
+  $('#wrongCount').textContent = n;
+  $('#wrongBookBtn').hidden = (n === 0);
+}
+
+/* =========================================================
+   7. 会话 / 轮次
+   ========================================================= */
+function startSession(pool){
+  if (!pool || !pool.length) return;
+  clearAuto();
+  state.basePool = pool.slice();
+  state.round = 1;
+  state.queue = state.shuffleOn ? shuffle(pool.slice()) : pool.slice();
+  state.idx = 0;
+  state.roundOk = 0;
+  state.roundWrong = [];
+  state.roundCorrect = [];
+  state.totalAnswered = 0;
+  state.totalCorrect = 0;
+  show('quiz');
+  renderQuestion();
+}
+
+function nextQuestion(){
+  clearAuto();
+  state.idx++;
+  if (state.idx >= state.queue.length){ endRound(); return; }
+  renderQuestion();
+}
+
+function endRound(){
+  clearAuto();
+  const wrongs = state.roundWrong.slice();
+  const oks = state.roundCorrect.slice();
+
+  // 全对且已是第 2 轮以后 → 结束
+  if (wrongs.length === 0 && state.round >= 2){ finish([]); return; }
+  // 轮次上限
+  if (state.round >= MAX_ROUNDS){ finish(wrongs); return; }
+  if (oks.length === 0 && wrongs.length === 0){ finish([]); return; }
+
+  // 下一轮 = 本轮错题 + 随机抽取一部分答对的题
+  const n = Math.max(3, Math.round(oks.length * SAMPLE_RATIO));
+  const sampled = shuffle(oks.slice()).slice(0, Math.min(n, oks.length));
+  const nextQueue = shuffle(wrongs.concat(sampled));
+
+  if (nextQueue.length === 0){ finish(wrongs); return; }
+
+  state.round++;
+  state.queue = nextQueue;
+  state.idx = 0;
+  state.roundOk = 0;
+  state.roundWrong = [];
+  state.roundCorrect = [];
+  renderQuestion();
+}
+
+/* =========================================================
+   8. 出题
+   ========================================================= */
+function decideQType(){
+  if (state.mode === 'card')   return 'card';
+  if (state.mode === 'choice') return 'choice';
+  if (state.mode === 'spell')  return 'spell';
+  if (state.mode === 'blank')  return 'blank';
+  const arr = ['choice', 'spell', 'blank'];
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function renderQuestion(){
+  clearAuto();
+  state.locked = false;
+  state.current = { word: null, qtype: null, opts: null, dir: null, blank: null };
+
+  const w = state.queue[state.idx];
+  const total = state.queue.length;
+
+  $('#curNum').textContent = state.idx + 1;
+  $('#totalNum').textContent = total;
+  $('#barFill').style.width = (state.idx / total * 100) + '%';
+  $('#roundInfo').textContent = '第 ' + state.round + ' 轮 · 本轮共 ' + total + ' 题';
+
+  const qtype = decideQType();
+  state.current.word = w;
+  state.current.qtype = qtype;
+
+  $('#card').innerHTML = buildHTML(w, qtype);
+  bindEvents(w, qtype);
+}
+
+function buildHTML(w, qtype){
+  /* ---------- 卡片回忆 ---------- */
+  if (qtype === 'card'){
+    return `
+      <div class="qtype">英 → 中</div>
+      <div class="word">${esc(w.w)}</div>
+      <button class="btn block" id="revealBtn">显示释义</button>
+      <div class="answer" id="answerBox" hidden>${esc(w.m)}</div>
+      <div class="judge" id="judgeRow" hidden>
+        <button class="btn ok"   data-j="1">认识</button>
+        <button class="btn warn" data-j="0">模糊</button>
+        <button class="btn bad"  data-j="0">不认识</button>
+      </div>
+      <button class="btn line block" id="nextBtn" hidden>下一题</button>
+    `;
+  }
+
+  /* ---------- 四选一（方向混合） ---------- */
+  if (qtype === 'choice'){
+    const dir = Math.random() < 0.5 ? 'en2zh' : 'zh2en';
+    const field = dir === 'en2zh' ? 'm' : 'w';
+    const distract = pickDistractors(w, field);
+    const opts = shuffle([{ t: w[field], ok: true }].concat(distract.map(t => ({ t, ok: false }))));
+    state.current.dir = dir;
+    state.current.opts = opts;
+
+    const prompt = dir === 'en2zh'
+      ? `<div class="word">${esc(w.w)}</div>`
+      : `<div class="mean">${esc(w.m)}</div>`;
+
+    return `
+      <div class="qtype">${dir === 'en2zh' ? '英 → 中 · 四选一' : '中 → 英 · 四选一'}</div>
+      ${prompt}
+      <div class="opts">
+        ${opts.map((o, i) => `
+          <button class="opt" data-i="${i}" type="button">
+            <span class="k">${'ABCD'[i]}</span>
+            <span class="t">${esc(o.t)}</span>
+          </button>`).join('')}
+      </div>
+      <div class="fb" id="feedback" hidden></div>
+      <button class="btn line block" id="nextBtn" hidden>下一题</button>
+    `;
+  }
+
+  /* ---------- 拼写 ---------- */
+  if (qtype === 'spell'){
+    return `
+      <div class="qtype">中 → 英 · 拼写</div>
+      <div class="mean">${esc(w.m)}</div>
+      <div class="spellrow">
+        <input id="spellInput" type="text" autocomplete="off" autocapitalize="off"
+               autocorrect="off" spellcheck="false" placeholder="输入英文单词">
+        <button class="btn" id="spellSubmit" type="button">提交</button>
+      </div>
+      <div class="fb" id="feedback" hidden></div>
+      <button class="btn line block" id="nextBtn" hidden>下一题</button>
+    `;
+  }
+
+  /* ---------- 挖空选字母 ---------- */
+  if (qtype === 'blank'){
+    const b = makeBlank(w);
+    const segs = blankOptions(b.seg, b.len);
+    const opts = shuffle(segs.map(s => ({ t: s, ok: s === b.seg })));
+    state.current.blank = b;
+    state.current.opts = opts;
+
+    const shown =
+      esc(b.base.slice(0, b.start)) +
+      '<span class="bk">' + '_'.repeat(b.len) + '</span>' +
+      esc(b.base.slice(b.start + b.len));
+
+    return `
+      <div class="qtype">补全单词 · 选出缺失的字母</div>
+      <div class="mean">${esc(w.m)}</div>
+      <div class="blankword">${shown}</div>
+      <div class="opts">
+        ${opts.map((o, i) => `
+          <button class="opt" data-i="${i}" type="button">
+            <span class="k">${'ABCD'[i]}</span>
+            <span class="t">${esc(o.t)}</span>
+          </button>`).join('')}
+      </div>
+      <div class="fb" id="feedback" hidden></div>
+      <button class="btn line block" id="nextBtn" hidden>下一题</button>
+    `;
+  }
+
+  return '';
+}
+
+/* =========================================================
+   9. 干扰项 / 挖空
+   ========================================================= */
+function pickDistractors(word, field){
+  const used = new Set([word[field]]);
+  const out = [];
+  let guard = 0;
+  while (out.length < 3 && guard++ < 500){
+    const c = WORDS[Math.floor(Math.random() * WORDS.length)];
+    if (c.id === word.id) continue;
+    if (used.has(c[field])) continue;
+    used.add(c[field]);
+    out.push(c[field]);
+  }
+  while (out.length < 3) out.push('选项' + (out.length + 1));
+  return out;
+}
+
+function makeBlank(word){
+  const base = baseForm(word);
+  const n = base.length;
+  let len = 1;
+  if (n >= 5 && Math.random() < 0.5) len = 2;
+  if (len > n - 1) len = 1;
+  const start = Math.floor(Math.random() * (n - len + 1));
+  const seg = base.slice(start, start + len);
+  return { base, start, len, seg };
+}
+
+function blankOptions(seg, len){
+  const set = new Set([seg.toLowerCase()]);
+  const arr = [seg];
+  let guard = 0;
+
+  while (arr.length < 4 && guard++ < 400){
+    const other = WORDS[Math.floor(Math.random() * WORDS.length)];
+    const b = baseForm(other);
+    if (b.length < len) continue;
+    const s = Math.floor(Math.random() * (b.length - len + 1));
+    const piece = b.slice(s, s + len);
+    if (set.has(piece.toLowerCase())) continue;
+    set.add(piece.toLowerCase());
+    arr.push(piece);
+  }
+
+  const letters = 'abcdefghijklmnopqrstuvwxyz';
+  while (arr.length < 4){
+    let piece = '';
+    for (let i = 0; i < len; i++) piece += letters[Math.floor(Math.random() * 26)];
+    if (set.has(piece)) continue;
+    set.add(piece);
+    arr.push(piece);
+  }
+  return arr;
+}
+
+/* =========================================================
+   10. 事件绑定
+   ========================================================= */
+function bindEvents(w, qtype){
+  const nextBtn = $('#nextBtn');
+  if (nextBtn) nextBtn.addEventListener('click', () => { clearAuto(); nextQuestion(); });
+
+  /* ---------- 卡片回忆 ---------- */
+  if (qtype === 'card'){
+    const revealBtn = $('#revealBtn');
+    revealBtn.addEventListener('click', () => {
+      $('#answerBox').hidden = false;
+      $('#judgeRow').hidden = false;
+      revealBtn.hidden = true;
+    });
+
+    document.querySelectorAll('.judge .btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (state.locked) return;
+        state.locked = true;
+        const ok = btn.dataset.j === '1';
+        record(ok, w);
+
+        document.querySelectorAll('.judge .btn').forEach(b => b.disabled = true);
+        btn.classList.add('picked');
+        $('#answerBox').hidden = false;
+        if (revealBtn) revealBtn.hidden = true;
+
+        if (ok){
+          scheduleNext(AUTO_NEXT_MS);
+        } else {
+          $('#nextBtn').hidden = false;
+        }
+      });
+    });
+  }
+
+  /* ---------- 四选一 / 挖空 ---------- */
+  if (qtype === 'choice' || qtype === 'blank'){
+    document.querySelectorAll('.opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (state.locked) return;
+        state.locked = true;
+
+        const i = Number(btn.dataset.i);
+        const ok = state.current.opts[i].ok;
+        record(ok, w);
+
+        document.querySelectorAll('.opt').forEach((b, j) => {
+          b.classList.add('lock');
+          if (state.current.opts[j].ok) b.classList.add('right');
+          else if (j === i) b.classList.add('wrong');
+        });
+
+        const fb = $('#feedback');
+        fb.hidden = false;
+        fb.className = 'fb ' + (ok ? 'ok' : 'bad');
+        fb.textContent = ok
+          ? '回答正确：' + w.w + ' — ' + w.m
+          : '回答错误。正确答案：' + w.w + ' — ' + w.m;
+
+        if (ok) scheduleNext(AUTO_NEXT_MS);
+        else $('#nextBtn').hidden = false;
+      });
+    });
+  }
+
+  /* ---------- 拼写 ---------- */
+  if (qtype === 'spell'){
+    const input = $('#spellInput');
+    const submit = $('#spellSubmit');
+
+    const doSubmit = () => {
+      if (state.locked) return;
+      const val = input.value.trim();
+      if (!val){ input.focus(); return; }
+      state.locked = true;
+
+      const ok = checkSpell(val, w);
+      record(ok, w);
+
+      const fb = $('#feedback');
+      fb.hidden = false;
+      fb.className = 'fb ' + (ok ? 'ok' : 'bad');
+      fb.textContent = ok
+        ? '拼写正确：' + w.w + ' — ' + w.m
+        : '拼写错误。你写的是 ' + val + '，正确答案：' + w.w + ' — ' + w.m;
+
+      input.disabled = true;
+      submit.disabled = true;
+
+      if (ok) scheduleNext(AUTO_NEXT_MS);
+      else $('#nextBtn').hidden = false;
+    };
+
+    submit.addEventListener('click', doSubmit);
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter'){ e.preventDefault(); doSubmit(); }
+    });
+    setTimeout(() => input.focus(), 50);
+  }
+}
+
+/* =========================================================
+   11. 结果页
+   ========================================================= */
+function finish(wrongWords){
+  clearAuto();
+  const total = state.totalAnswered;
+  const correct = state.totalCorrect;
+  const pct = total ? Math.round(correct / total * 100) : 0;
+
+  const wrongHtml = wrongWords.length
+    ? `<div class="box">
+         <h2>仍需巩固（${wrongWords.length}）</h2>
+         <div class="list">
+           ${wrongWords.map(w => `
+             <div class="item">
+               <span class="w">${esc(w.w)}</span>
+               <span class="m">${esc(w.m)}</span>
+             </div>`).join('')}
+         </div>
+       </div>`
+    : `<div class="box"><div class="allright">本轮全部答对。</div></div>`;
+
+  $('#resultBody').innerHTML = `
+    <h1>测试完成</h1>
+    <p class="sub">共进行 ${state.round} 轮</p>
+
+    <div class="box">
+      <div class="stats">
+        <div class="stat"><div class="n">${total}</div><div class="l">答题</div></div>
+        <div class="stat"><div class="n ok">${correct}</div><div class="l">正确</div></div>
+        <div class="stat"><div class="n">${pct}%</div><div class="l">正确率</div></div>
+      </div>
+    </div>
+
+    ${wrongHtml}
+
+    <div>
+      ${wrongWords.length
+        ? `<button class="btn block" id="retryWrongBtn">只练这 ${wrongWords.length} 个词</button>`
+        : ''}
+      <button class="btn line block" id="retryAllBtn">再测一次（同一范围）</button>
+      <button class="btn line block" id="backBtn">返回设置</button>
+    </div>
+  `;
+
+  const rw = document.getElementById('retryWrongBtn');
+  if (rw) rw.addEventListener('click', () => startSession(wrongWords));
+
+  document.getElementById('retryAllBtn').addEventListener('click', () => {
+    startSession(state.basePool);
+  });
+
+  document.getElementById('backBtn').addEventListener('click', () => {
+    refreshWrongBookBtn();
+    show('setup');
+  });
+
+  show('result');
+}
+
+/* =========================================================
+   12. 退出
+   ========================================================= */
+$('#quitBtn').addEventListener('click', () => {
+  if (confirm('确定退出本次测试吗？错词本与累计进度会保留。')){
+    clearAuto();
+    refreshWrongBookBtn();
+    show('setup');
+  }
+});
+
+/* =========================================================
+   12.5 云同步（Cloudflare KV）
+   ========================================================= */
+const SYNC_KEY_LS = 'cet4_sync_key_v1';
+const STATS_LS = 'cet4_stats_v1';
+const LOCAL_CHANGED_LS = 'cet4_local_changed_v1';
+const SYNC_API = 'api/progress';
+const SYNC_KEY_RE = /^[a-z0-9]{8,24}$/;
+
+let stats = { answered: 0, correct: 0 };
+try { const s0 = JSON.parse(localStorage.getItem(STATS_LS) || 'null'); if (s0) stats = { answered: s0.answered | 0, correct: s0.correct | 0 }; } catch(e){}
+let localChanged = 0;
+try { localChanged = Number(localStorage.getItem(LOCAL_CHANGED_LS) || 0) || 0; } catch(e){}
+let syncKey = '';
+try { syncKey = localStorage.getItem(SYNC_KEY_LS) || ''; } catch(e){}
+
+function makeSyncKey(){
+  const abc = 'abcdefghjkmnpqrstuvwxyz23456789';
+  const arr = new Uint8Array(10);
+  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(arr);
+  else for (let i=0;i<arr.length;i++) arr[i] = Math.floor(Math.random()*256);
+  return Array.from(arr, x => abc[x % abc.length]).join('');
+}
+function fmtTime(ts){ try { return new Date(ts).toLocaleTimeString('zh-CN', { hour12: false }); } catch(e){ return ''; } }
+function updateStatsLine(){
+  const el = document.getElementById('statsLine');
+  if (!el) return;
+  el.textContent = '累计答题 ' + stats.answered + ' · 正确率 ' + (stats.answered ? Math.round(stats.correct / stats.answered * 100) : 0) + '%';
+}
+function setSyncStatus(txt){ const el = document.getElementById('syncStatus'); if (el) el.textContent = txt; }
+function renderSyncKey(){ const el = document.getElementById('syncKey'); if (el) el.textContent = syncKey; }
+
+function persistLocalProgress(){
+  try {
+    localStorage.setItem(WB_KEY, JSON.stringify([...wrongBook]));
+    localStorage.setItem(STATS_LS, JSON.stringify(stats));
+    localStorage.setItem(LOCAL_CHANGED_LS, String(localChanged));
+  } catch(e){}
+}
+function adoptProgress(d){
+  const w = Array.isArray(d.wrong) ? d.wrong.filter(n => Number.isInteger(n) && n >= 1 && n <= 2334) : [];
+  wrongBook = new Set(w);
+  stats = { answered: Math.max(0, Number(d.answered) || 0), correct: Math.max(0, Number(d.correct) || 0) };
+  localChanged = Number(d.updated) || 0;
+  persistLocalProgress();
+  refreshWrongBookBtn();
+  updateStatsLine();
+}
+
+let syncReady = false, syncTimer = null, syncBusy = false;
+
+function scheduleSync(ms){
+  if (syncTimer) clearTimeout(syncTimer);
+  syncTimer = setTimeout(pushProgress, ms == null ? 700 : ms);
+}
+
+async function pushProgress(){
+  syncTimer = null;
+  if (!syncReady) return;
+  if (syncBusy) { scheduleSync(300); return; }
+  syncBusy = true;
+  const payload = { v: 1, wrong: [...wrongBook], answered: stats.answered, correct: stats.correct, updated: Date.now() };
+  try {
+    const r = await fetch(SYNC_API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ k: syncKey, data: payload }) });
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j || !j.ok) throw new Error('sync ' + r.status);
+    localChanged = payload.updated;
+    try { localStorage.setItem(LOCAL_CHANGED_LS, String(localChanged)); } catch(e){}
+    setSyncStatus('已同步 ' + fmtTime(payload.updated) + ' · 错词 ' + wrongBook.size);
+  } catch(e) {
+    setSyncStatus('云同步失败（本地已保存），下次答题会重试');
+  }
+  syncBusy = false;
+}
+
+async function pullProgress(){
+  setSyncStatus('正在读取云端进度…');
+  try {
+    const r = await fetch(SYNC_API + '?k=' + encodeURIComponent(syncKey), { cache: 'no-store' });
+    if (!r.ok) throw new Error('http ' + r.status);
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'bad');
+    syncReady = true;
+    if (j.data && typeof j.data === 'object') {
+      if ((Number(j.data.updated) || 0) >= localChanged) {
+        adoptProgress(j.data);
+        setSyncStatus('已载入云端进度 · ' + fmtTime(j.data.updated));
+      } else {
+        scheduleSync(0);
+      }
+    } else {
+      if (wrongBook.size || stats.answered) scheduleSync(0);
+      else setSyncStatus('已连接云端 · 新同步码，暂无记录');
+    }
+  } catch(e) {
+    setSyncStatus('云同步不可用（本地保存照常）');
+  }
+}
+
+function initSync(){
+  if (!syncKey) { syncKey = makeSyncKey(); try{localStorage.setItem(SYNC_KEY_LS, syncKey);}catch(e){} }
+  try {
+    const k = new URL(location.href).searchParams.get('k');
+    if (k && SYNC_KEY_RE.test(k) && k !== syncKey) { syncKey = k; localStorage.setItem(SYNC_KEY_LS, k); }
+  } catch(e){}
+  renderSyncKey();
+  updateStatsLine();
+  $('#copyKeyBtn').addEventListener('click', () => {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(syncKey).then(() => setSyncStatus('同步码已复制'), () => prompt('复制同步码', syncKey));
+    else prompt('复制同步码', syncKey);
+  });
+  $('#changeKeyBtn').addEventListener('click', () => {
+    const k = (prompt('输入同步码（换设备时用同一个）', syncKey) || '').trim().toLowerCase();
+    if (!k || k === syncKey) return;
+    if (!SYNC_KEY_RE.test(k)) { alert('同步码为 8–24 位小写字母或数字'); return; }
+    syncKey = k; try{localStorage.setItem(SYNC_KEY_LS, k);}catch(e){}
+    renderSyncKey();
+    localChanged = 0;
+    pullProgress();
+  });
+  window.addEventListener('pagehide', () => {
+    try {
+      if (syncReady) navigator.sendBeacon(SYNC_API, new Blob([JSON.stringify({ k: syncKey, data: { v: 1, wrong: [...wrongBook], answered: stats.answered, correct: stats.correct, updated: Date.now() } })], { type: 'application/json' }));
+    } catch(e){}
+  });
+  pullProgress();
+}
+
+/* =========================================================
+   13. 启动
+   ========================================================= */
+initSetup();
+show('setup');
+initSync();
+</script>
+</body>
+</html>
