@@ -113,6 +113,36 @@ h1{font-size:17px;margin:6px 0 2px;font-weight:700;color:#23272d;}
 .syncstatus{font-size:12px;color:#8a9099;margin-top:8px;}
 .statline{font-size:12px;color:#8a9099;margin-top:8px;}
 
+.srsstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;}
+.srsstat{text-align:center;background:#f7f9fc;border:1px solid #e6ebf2;border-radius:6px;padding:6px 2px;}
+.srsstat b{display:block;font-size:19px;font-variant-numeric:tabular-nums;}
+.srsstat span{font-size:11px;color:#8a9099;}
+.todayrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.todayrow .btn{flex:1;min-width:170px;}
+.newcap{font-size:12px;color:#5b6570;white-space:nowrap;}
+.newcap input{width:54px;font-family:inherit;font-size:13px;padding:3px 6px;border:1px solid #d6dae0;border-radius:4px;}
+.planline{font-size:12px;color:#8a9099;margin-top:8px;}
+.historybox{margin-top:8px;font-size:12px;color:#5b6570;}
+.hrow{display:flex;gap:6px;justify-content:space-between;padding:3px 0;border-bottom:1px dashed #eef0f3;font-variant-numeric:tabular-nums;}
+.hrow:last-child{border-bottom:none;}
+.hdate{color:#8a9099;}
+.none{color:#a0a7b0;font-size:12px;}
+details.mastered{margin-top:10px;font-size:13px;}
+details.mastered summary{cursor:pointer;color:#2f6fed;}
+details.mastered .list{max-height:240px;margin-top:6px;}
+
+@media (min-width:900px){
+  .app{max-width:1080px;padding:28px 24px 64px;}
+  .setup-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start;}
+  .setup-side{position:sticky;top:16px;}
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .box{padding:16px;}
+  .word,.blankword{font-size:42px;}
+  .mean{font-size:22px;}
+  .card{padding:32px 30px;}
+  #screen-quiz,#screen-result{max-width:820px;margin:0 auto;}
+}
+
 @media (max-width:400px){
   .word,.blankword{font-size:26px;}
 }
@@ -126,32 +156,57 @@ h1{font-size:17px;margin:6px 0 2px;font-weight:700;color:#23272d;}
     <h1>CET-4 单词自测</h1>
     <p class="sub">Day 1 – Day 40 · 共 2334 词</p>
 
-    <div class="box">
-      <h2>测试模式</h2>
-      <div class="modes" id="modeList"></div>
-    </div>
+    <div class="setup-grid">
+      <div class="setup-main">
+        <div class="box">
+          <h2>测试模式</h2>
+          <div class="modes" id="modeList"></div>
+        </div>
 
-    <div class="box">
-      <h2>测试范围</h2>
-      <div class="ranges" id="rangeList"></div>
-    </div>
+        <div class="box">
+          <h2>测试范围</h2>
+          <div class="ranges" id="rangeList"></div>
+        </div>
 
-    <div class="box">
-      <label class="switch"><input type="checkbox" id="shuffleChk" checked> 随机打乱顺序</label>
-    </div>
+        <div class="box">
+          <label class="switch"><input type="checkbox" id="shuffleChk" checked> 随机打乱顺序</label>
+        </div>
 
-    <button class="btn block" id="startBtn">开始测试</button>
-    <button class="btn line block" id="wrongBookBtn" hidden>复习错词本（<span id="wrongCount">0</span>）</button>
-
-    <div class="box">
-      <h2>云同步 · 跨设备进度</h2>
-      <div class="syncrow">
-        <span>同步码</span><code id="syncKey">……</code>
-        <button class="mini" id="copyKeyBtn" type="button">复制</button>
-        <button class="mini" id="changeKeyBtn" type="button">换码</button>
+        <button class="btn block" id="startBtn">开始测试</button>
+        <button class="btn line block" id="wrongBookBtn" hidden>复习错词本（<span id="wrongCount">0</span>）</button>
       </div>
-      <div class="statline" id="statsLine"></div>
-      <div class="syncstatus" id="syncStatus">正在准备…</div>
+
+      <aside class="setup-side">
+        <div class="box">
+          <h2>艾宾浩斯 · 今日学习</h2>
+          <div class="srsstats">
+            <div class="srsstat"><b id="dueCount">0</b><span>到期复习</span></div>
+            <div class="srsstat"><b id="learnCount">0</b><span>学习中</span></div>
+            <div class="srsstat"><b id="masteredCount">0</b><span>已掌握</span></div>
+            <div class="srsstat"><b id="newCount">0</b><span>未学</span></div>
+          </div>
+          <div class="todayrow">
+            <button class="btn" id="todayBtn" type="button">开始今日任务</button>
+            <label class="newcap">每天新词 <input id="dailyNewInput" type="number" min="1" max="500" step="1"> 个</label>
+          </div>
+          <div class="planline" id="planLine"></div>
+          <div class="historybox" id="historyBox"></div>
+          <details class="mastered"><summary>已掌握清单（<span id="masteredSummary">0</span>）</summary>
+            <div class="list" id="masteredList"></div>
+          </details>
+        </div>
+
+        <div class="box">
+          <h2>云同步 · 跨设备进度</h2>
+          <div class="syncrow">
+            <span>同步码</span><code id="syncKey">……</code>
+            <button class="mini" id="copyKeyBtn" type="button">复制</button>
+            <button class="mini" id="changeKeyBtn" type="button">换码</button>
+          </div>
+          <div class="statline" id="statsLine"></div>
+          <div class="syncstatus" id="syncStatus">正在准备…</div>
+        </div>
+      </aside>
     </div>
   </section>
 
@@ -201,6 +256,10 @@ const SAMPLE_RATIO = 0.35;     // 每轮从答对题中抽取的比例
 const AUTO_NEXT_MS = 800;      // 答对后自动跳转延时
 
 const WB_KEY = 'cet4_wrongbook_v1';
+const SCHED_KEY = 'cet4_sched_v2';
+const HISTORY_KEY = 'cet4_history_v1';
+const DAILYNEW_KEY = 'cet4_daily_new_v1';
+const INTERVALS = [1, 2, 4, 7, 15, 30];   // 艾宾浩斯：stage 1..6 的间隔（天）
 
 /* =========================================================
    3. 工具
@@ -280,6 +339,15 @@ function saveWrongBook(){
   try { localStorage.setItem(WB_KEY, JSON.stringify([...wrongBook])); } catch(e){}
 }
 
+/* 艾宾浩斯逐词状态：{ id: { s: 1..6, due: 'YYYY-MM-DD' } } */
+let sched = {};
+try { sched = JSON.parse(localStorage.getItem(SCHED_KEY) || '{}') || {}; } catch(e){ sched = {}; }
+/* 每日历史：{ 'YYYY-MM-DD': { new, review, correct, wrong } } */
+let historyMap = {};
+try { historyMap = JSON.parse(localStorage.getItem(HISTORY_KEY) || '{}') || {}; } catch(e){ historyMap = {}; }
+let dailyNew = 20;
+try { dailyNew = Math.max(1, Math.min(500, Math.floor(Number(localStorage.getItem(DAILYNEW_KEY)) || 20))); } catch(e){}
+
 function record(ok, w){
   state.totalAnswered++;
   if (ok){
@@ -294,12 +362,18 @@ function record(ok, w){
   saveWrongBook();
   stats.answered++;
   if (ok) stats.correct++;
+  const wasNewWord = !sched[w.id];
+  srsApply(ok, w);
+  pushHistory(ok, wasNewWord);
   localChanged = Date.now();
   try {
     localStorage.setItem(STATS_LS, JSON.stringify(stats));
     localStorage.setItem(LOCAL_CHANGED_LS, String(localChanged));
+    localStorage.setItem(SCHED_KEY, JSON.stringify(sched));
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(historyMap));
   } catch(e){}
   updateStatsLine();
+  updateSrsUI();
   scheduleSync();
 }
 
@@ -813,16 +887,47 @@ function persistLocalProgress(){
     localStorage.setItem(WB_KEY, JSON.stringify([...wrongBook]));
     localStorage.setItem(STATS_LS, JSON.stringify(stats));
     localStorage.setItem(LOCAL_CHANGED_LS, String(localChanged));
+    localStorage.setItem(SCHED_KEY, JSON.stringify(sched));
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(historyMap));
+    localStorage.setItem(DAILYNEW_KEY, String(dailyNew));
   } catch(e){}
 }
 function adoptProgress(d){
   const w = Array.isArray(d.wrong) ? d.wrong.filter(n => Number.isInteger(n) && n >= 1 && n <= 2334) : [];
   wrongBook = new Set(w);
   stats = { answered: Math.max(0, Number(d.answered) || 0), correct: Math.max(0, Number(d.correct) || 0) };
+  if (d.sched && typeof d.sched === 'object' && !Array.isArray(d.sched)) {
+    const ns = {};
+    Object.keys(d.sched).forEach(k => {
+      const id = Number(k); const x = d.sched[k];
+      if (Number.isInteger(id) && id >= 1 && id <= 2334 && x && Number.isInteger(x.s) && x.s >= 1 && x.s <= 6 && /^\d{4}-\d{2}-\d{2}$/.test(String(x.due || ''))) ns[id] = { s: x.s, due: x.due };
+    });
+    sched = ns;
+  } else {
+    // v1 旧记录（只有 wrong）→ 把错词当作 stage 1、今天复习
+    const ns = {};
+    w.forEach(id => { ns[id] = { s: 1, due: todayStr() }; });
+    sched = ns;
+  }
+  if (!Object.keys(sched).length && w.length) {
+    // 旧 v1 记录被新 API 归一化成 v2（sched:{}）→ 再用 wrong 补出 stage 1
+    const ns = {};
+    w.forEach(id => { ns[id] = { s: 1, due: todayStr() }; });
+    sched = ns;
+  }
+  if (d.history && typeof d.history === 'object' && !Array.isArray(d.history)) {
+    const nh = {};
+    Object.keys(d.history).forEach(k => {
+      const h = d.history[k];
+      if (/^\d{4}-\d{2}-\d{2}$/.test(k) && h && typeof h === 'object') nh[k] = { new: h.new | 0, review: h.review | 0, correct: h.correct | 0, wrong: h.wrong | 0 };
+    });
+    historyMap = nh;
+  } else historyMap = {};
   localChanged = Number(d.updated) || 0;
   persistLocalProgress();
   refreshWrongBookBtn();
   updateStatsLine();
+  updateSrsUI();
 }
 
 let syncReady = false, syncTimer = null, syncBusy = false;
@@ -837,7 +942,7 @@ async function pushProgress(){
   if (!syncReady) return;
   if (syncBusy) { scheduleSync(300); return; }
   syncBusy = true;
-  const payload = { v: 1, wrong: [...wrongBook], answered: stats.answered, correct: stats.correct, updated: Date.now() };
+  const payload = buildPayload();
   try {
     const r = await fetch(SYNC_API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ k: syncKey, data: payload }) });
     const j = await r.json().catch(() => null);
@@ -867,7 +972,7 @@ async function pullProgress(){
         scheduleSync(0);
       }
     } else {
-      if (wrongBook.size || stats.answered) scheduleSync(0);
+      if (wrongBook.size || stats.answered || Object.keys(sched).length || Object.keys(historyMap).length) scheduleSync(0);
       else setSyncStatus('已连接云端 · 新同步码，暂无记录');
     }
   } catch(e) {
@@ -898,10 +1003,143 @@ function initSync(){
   });
   window.addEventListener('pagehide', () => {
     try {
-      if (syncReady) navigator.sendBeacon(SYNC_API, new Blob([JSON.stringify({ k: syncKey, data: { v: 1, wrong: [...wrongBook], answered: stats.answered, correct: stats.correct, updated: Date.now() } })], { type: 'application/json' }));
+      if (syncReady) navigator.sendBeacon(SYNC_API, new Blob([JSON.stringify({ k: syncKey, data: buildPayload() })], { type: 'application/json' }));
     } catch(e){}
   });
   pullProgress();
+}
+
+/* =========================================================
+   12.6 艾宾浩斯复习 · 每日历史 · 已掌握清单
+   ========================================================= */
+function localDateStr(d){
+  d = d || new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function todayStr(){ return localDateStr(new Date()); }
+function addDaysStr(n){
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return localDateStr(d);
+}
+
+/* 答题后更新词的状态：到期才推进。stage 1..6 对应间隔 1/2/4/7/15/30 天 */
+function srsApply(ok, w){
+  const today = todayStr();
+  const old = sched[w.id];
+  if (old && old.due && old.due > today) return;   // 还没到期/今天已排过：不改日程
+  let s = old ? old.s : 0;
+  if (ok) s = Math.min(s + 1, 6);
+  else s = 1;
+  sched[w.id] = { s: s, due: addDaysStr(INTERVALS[s - 1]) };
+}
+
+function pushHistory(ok, wasNew){
+  const t = todayStr();
+  const h = historyMap[t] || (historyMap[t] = { new: 0, review: 0, correct: 0, wrong: 0 });
+  if (wasNew) h.new++; else h.review++;
+  if (ok) h.correct++; else h.wrong++;
+}
+
+function srsCounts(){
+  const t = todayStr();
+  let due = 0, learning = 0, mastered = 0;
+  Object.keys(sched).forEach(k => {
+    const x = sched[k]; if (!x) return;
+    if (x.s >= 6) mastered++; else learning++;
+    if (x.due <= t) due++;
+  });
+  return { due: due, learning: learning, mastered: mastered, unseen: Math.max(0, WORDS.length - Object.keys(sched).length) };
+}
+
+function pickNewWords(n){
+  const r = RANGES.find(x => x.key === state.rangeKey) || RANGES[0];
+  const out = [];
+  for (const w of WORDS){
+    if (w.id >= r.from && w.id <= r.to && !sched[w.id]){
+      out.push(w);
+      if (out.length >= n) break;
+    }
+  }
+  return out;
+}
+
+function renderHistoryBox(){
+  const box = document.getElementById('historyBox');
+  if (!box) return;
+  const rows = [];
+  for (let i = 6; i >= 0; i--){
+    const d = addDaysStr(-i);
+    const h = historyMap[d];
+    if (h) rows.push('<div class="hrow"><span class="hdate">' + d.slice(5) + '</span><span>新 ' + (h.new || 0) + '</span><span>复 ' + (h.review || 0) + '</span><span>对 ' + (h.correct || 0) + '</span><span>错 ' + (h.wrong || 0) + '</span></div>');
+  }
+  box.innerHTML = rows.length
+    ? '<div class="hdate" style="margin-bottom:2px">近 7 天（新=新学 / 复=复习 / 对 / 错 次数）</div>' + rows.join('')
+    : '<div class="none">暂无历史记录，学过之后会显示在这里。</div>';
+}
+
+function renderMasteredList(){
+  const box = document.getElementById('masteredList');
+  if (!box) return;
+  const ms = WORDS.filter(w => sched[w.id] && sched[w.id].s >= 6);
+  box.innerHTML = ms.length
+    ? ms.map(w => '<div class="item"><span class="w">' + esc(w.w) + '</span><span class="m">' + esc(w.m) + '</span></div>').join('')
+    : '<div class="none">还没有已掌握的单词（升到第 6 阶即掌握）。</div>';
+}
+
+function updateSrsUI(){
+  const dueEl = document.getElementById('dueCount');
+  if (!dueEl) return;
+  const c = srsCounts();
+  dueEl.textContent = c.due;
+  document.getElementById('learnCount').textContent = c.learning;
+  document.getElementById('masteredCount').textContent = c.mastered;
+  document.getElementById('newCount').textContent = c.unseen;
+  const nw = pickNewWords(dailyNew).length;
+  const tb = document.getElementById('todayBtn');
+  if (tb){
+    tb.textContent = '开始今日任务（复习 ' + c.due + ' + 新词 ' + nw + '）';
+    tb.disabled = (c.due + nw === 0);
+  }
+  const inp = document.getElementById('dailyNewInput');
+  if (inp && document.activeElement !== inp) inp.value = dailyNew;
+  const t = todayStr();
+  const h = historyMap[t] || { new: 0, review: 0, correct: 0, wrong: 0 };
+  document.getElementById('planLine').textContent = '今天：新学 ' + h.new + ' · 复习 ' + h.review + ' · 对 ' + h.correct + ' · 错 ' + h.wrong;
+  document.getElementById('masteredSummary').textContent = c.mastered;
+  renderHistoryBox();
+  renderMasteredList();
+}
+
+function buildPayload(){
+  return { v: 2, wrong: [...wrongBook], answered: stats.answered, correct: stats.correct, sched: sched, history: historyMap, updated: Date.now() };
+}
+
+function initSrs(){
+  // 老用户迁移：只有错词本、没有 sched → 错词 stage 1，今天复习
+  if (!Object.keys(sched).length && wrongBook.size){
+    wrongBook.forEach(id => { sched[id] = { s: 1, due: todayStr() }; });
+  }
+  const inp = document.getElementById('dailyNewInput');
+  if (inp){
+    inp.value = dailyNew;
+    inp.addEventListener('change', () => {
+      let v = Math.floor(Number(inp.value) || 20);
+      v = Math.max(1, Math.min(500, v));
+      dailyNew = v; inp.value = v;
+      try { localStorage.setItem(DAILYNEW_KEY, String(v)); } catch(e){}
+      updateSrsUI();
+    });
+  }
+  document.getElementById('todayBtn').addEventListener('click', () => {
+    const t = todayStr();
+    const due = WORDS.filter(w => sched[w.id] && sched[w.id].due <= t);
+    const news = pickNewWords(dailyNew);
+    const pool = due.concat(news);
+    if (!pool.length){ alert('今天没有到期的复习，所选范围内也没有新词了。'); return; }
+    startSession(shuffle(pool.slice()));   // 到期复习 + 新词 随机穿插
+  });
+  updateSrsUI();
 }
 
 /* =========================================================
@@ -910,6 +1148,7 @@ function initSync(){
 initSetup();
 show('setup');
 initSync();
+initSrs();
 </script>
 </body>
 </html>
