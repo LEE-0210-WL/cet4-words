@@ -51,3 +51,5 @@ python -m http.server 8000
 
 `C:\Users\35820\Desktop\四级\` 的 9 个 PDF，用 PyMuPDF `find_tables()` 抽表格（序号/单词/释义），逐册校验「共 N 词」= 抽取条数，序号连续。合计 2334 词，无重复。
 注：PDF 内没有按天分界，因此范围以 9 册为单位（Day x–y），不是单天。
+
+部署地址：https://cet4-words-5ll.pages.dev
